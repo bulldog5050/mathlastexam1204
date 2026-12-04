@@ -1,19 +1,27 @@
-# :earth_americas: GDP dashboard template
+# 🎡 놀이공원 설계사
 
-A simple Streamlit app showing the GDP of different countries in the world.
+초등학교 5학년 수학 **다각형의 둘레와 넓이**를 놀이공원 설계로 탐구하는 Streamlit 실습 앱입니다.
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://gdp-dashboard-template.streamlit.app/)
+## 실행 방법
 
-### How to run it on your own machine
+Codespaces 터미널에서 현재 Python 환경을 사용해 필요한 패키지를 설치합니다.
 
-1. Install the requirements
+```bash
+python -m pip install -r requirements.txt
+```
 
-   ```
-   $ pip install -r requirements.txt
-   ```
+앱을 실행합니다.
 
-2. Run the app
+```bash
+python -m streamlit run streamlit_app.py
+```
 
-   ```
-   $ streamlit run streamlit_app.py
-   ```
+## 놀이공원 설계하기
+
+1. 왼쪽에서 설계사 이름, 놀이공원 이름, 미션을 선택합니다.
+2. ① 탭에서 도형의 넓이와 둘레를 연습하고, 같은 넓이에서 둘레를 비교합니다.
+3. ② 탭에서 시설 도형을 선택해 직접 계산한 답을 확인한 다음 부지에 추가합니다.
+4. ③ 탭에서 시설을 이동·회전하고 겹침이나 부지 경계 이탈을 확인합니다.
+5. ④ 탭에서 설계 결과를 분석하고 설계 카드를 내려받아 친구와 나눕니다.
+
+부지는 20m × 20m이며, 격자 한 칸은 1m × 1m입니다. 넓이는 사용 공간과 남은 공간을 계산하고, 둘레는 안전 울타리 길이를 계산하는 데 사용합니다.
