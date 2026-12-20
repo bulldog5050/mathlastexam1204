@@ -324,6 +324,46 @@ st.markdown(
         padding-left: 100%;
         animation: parade-march 24s linear infinite;
     }
+    .top-parade {
+        position: relative;
+        height: 76px;
+        margin: 0 0 10px;
+        overflow: hidden;
+        border: 3px solid #fff;
+        border-radius: 22px;
+        background:
+            linear-gradient(180deg, #78cdfa 0 58%, #70d49a 58% 100%);
+        box-shadow: 0 7px 20px #65488630, inset 0 -5px 0 #ffffff55;
+    }
+    .top-parade::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 12px;
+        background: repeating-linear-gradient(90deg, #fff1a8 0 18px, #ff79b7 18px 36px);
+        opacity: .85;
+    }
+    .top-parade-track {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        width: max-content;
+        height: 64px;
+        padding-left: 100%;
+        animation: top-parade-march 16s linear infinite;
+    }
+    .top-parade-character {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 3px;
+        font-size: 39px;
+        filter: drop-shadow(0 4px 2px #374b7555);
+        animation: top-character-bounce .75s ease-in-out infinite alternate;
+    }
+    .top-parade-character:nth-child(2n) { animation-delay: -.38s; }
+    .top-parade-character small { font-size: 20px; }
     .parade-mascot {
         display: inline-flex;
         align-items: center;
@@ -380,6 +420,8 @@ st.markdown(
     @keyframes balloon-sway { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(9deg) translateY(-8px); } }
     @keyframes mascot-bounce { from { transform: translateY(4px) rotate(-5deg); } to { transform: translateY(-8px) rotate(5deg); } }
     @keyframes parade-march { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    @keyframes top-parade-march { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+    @keyframes top-character-bounce { from { transform: translateY(3px) rotate(-4deg); } to { transform: translateY(-7px) rotate(4deg); } }
     @keyframes light-chase { to { background-position: 41px 0; } }
     @keyframes castle-bob { from { transform: translateY(2px) rotate(-1deg); } to { transform: translateY(-7px) rotate(1deg); } }
     @keyframes hero-walk-left { 0% { transform: translateX(0) rotate(-3deg); } 100% { transform: translateX(72px) rotate(3deg); } }
@@ -1051,6 +1093,20 @@ with st.sidebar:
 
 st.markdown(
     """
+    <div class="top-parade" aria-label="맨 위에서 움직이는 퍼레이드 캐릭터">
+      <div class="top-parade-track" aria-hidden="true">
+        <span class="top-parade-character">🦊<small>🎺</small></span>
+        <span class="top-parade-character">🐰<small>🎈</small></span>
+        <span class="top-parade-character">🐻<small>🥁</small></span>
+        <span class="top-parade-character">🦉<small>🎉</small></span>
+        <span class="top-parade-character">🐼<small>🎺</small></span>
+        <span class="top-parade-character">🦊<small>🎺</small></span>
+        <span class="top-parade-character">🐰<small>🎈</small></span>
+        <span class="top-parade-character">🐻<small>🥁</small></span>
+        <span class="top-parade-character">🦉<small>🎉</small></span>
+        <span class="top-parade-character">🐼<small>🎺</small></span>
+      </div>
+    </div>
     <section class="parade-hero" aria-label="놀이공원 퍼레이드 환영 배너">
       <div class="hero-characters" aria-hidden="true">
         <span class="hero-castle">🏰</span>
