@@ -1,5 +1,6 @@
 import math
 import uuid
+from html import escape
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -73,9 +74,6 @@ st.markdown(
     }
     .stApp {
         background:
-            radial-gradient(circle at 15% 23%, #ffcf5c36 0 7px, transparent 8px) 0 0 / 83px 91px,
-            radial-gradient(circle at 77% 42%, #f37dbb26 0 8px, transparent 9px) 0 0 / 117px 103px,
-            radial-gradient(circle at 92% 18%, #63cffa28 0 6px, transparent 7px) 0 0 / 71px 79px,
             linear-gradient(145deg, #fff1f7 0%, #fff9e8 34%, #eaf8ff 68%, #f5edff 100%);
         background-attachment: fixed;
         color: var(--parade-ink);
@@ -84,6 +82,16 @@ st.markdown(
         background: transparent !important;
     }
     [data-testid="stMainBlockContainer"] { padding-top: 1.5rem; }
+    [data-testid="stAppViewContainer"] {
+        background:
+            linear-gradient(125deg, #fff7a8 0%, #ffc5e7 22%, #bdeaff 48%, #d9c7ff 72%, #aaffca 100%) !important;
+    }
+    [data-testid="stTextInput"] input,
+    [data-testid="stTextArea"] textarea,
+    [data-testid="stNumberInput"] input {
+        line-height: 1.35 !important;
+        overflow: visible !important;
+    }
     h1, h2, h3, h4 {
         color: var(--parade-ink);
         font-family: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
@@ -91,16 +99,38 @@ st.markdown(
         text-shadow: 0 2px 0 #fff, 0 4px 12px #e787b322;
     }
     [data-testid="stHeader"] { background: #fff8; }
+    [data-testid="stToolbar"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
+    [data-testid="collapsedControl"] {
+        display: none !important;
+    }
+    [data-baseweb="icon"],
+    [data-baseweb="icon"] *,
+    [class*="icon"][aria-label*="arrow"],
+    [class*="icon"][title*="arrow"] {
+        font-size: 0 !important;
+    }
+    [aria-label*="arrow_r"],
+    [aria-label*="arrow_right"],
+    [title*="arrow_r"],
+    [title*="arrow_right"] {
+        font-size: 0 !important;
+        line-height: 0 !important;
+    }
+    [data-baseweb="icon"] svg,
+    [class*="icon"][aria-label*="arrow"] svg,
+    [class*="icon"][title*="arrow"] svg {
+        font-size: initial !important;
+    }
     [data-testid="stSidebar"] {
         background:
-            radial-gradient(circle at 90% 8%, #fff 0 4px, transparent 5px) 0 0 / 34px 35px,
             linear-gradient(180deg, #ffe5f0 0%, #fff3d4 48%, #e5f7ff 100%);
         border-right: 3px solid #fff;
         box-shadow: 5px 0 22px #9256a014;
     }
     div[data-testid="stMetric"] {
         background:
-            radial-gradient(circle at 92% 12%, #ffd44766 0 4px, transparent 5px),
             linear-gradient(145deg, #fff 0%, #fff3f9 52%, #f2faff 100%);
         border: 2px solid #fff;
         outline: 1px solid #f6cfe0;
@@ -168,7 +198,6 @@ st.markdown(
             radial-gradient(ellipse at 2% 100%, #54d9c680 0 16%, transparent 16.4%),
             radial-gradient(ellipse at 100% 100%, #ffd44788 0 19%, transparent 19.4%),
             radial-gradient(ellipse at 82% 10%, #fff7a8 0 6%, transparent 6.5%),
-            radial-gradient(circle at 10% 12%, #ffffffa8 0 2px, transparent 3px) 0 0 / 32px 32px,
             linear-gradient(125deg, #5545b8 0%, #9a55be 40%, #ff659d 76%, #ff9a6b 100%);
         box-shadow: 0 14px 30px #744aa32b, inset 0 0 0 1px #ffffff80;
     }
@@ -180,9 +209,46 @@ st.markdown(
         height: 230px;
         right: 7%;
         top: -135px;
-        border: 18px dotted #fff8bdcc;
+        border: 18px solid #fff8bd55;
         border-radius: 50%;
         animation: ferris-turn 24s linear infinite;
+    }
+    .hero-characters {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    .hero-character, .hero-castle {
+        position: absolute;
+        filter: drop-shadow(0 5px 3px #43256b55);
+        transform-origin: bottom center;
+        user-select: none;
+    }
+    .hero-castle {
+        right: 4%;
+        top: 18px;
+        font-size: 68px;
+        animation: castle-bob 3.2s ease-in-out infinite alternate;
+    }
+    .hero-character.hero-fox {
+        left: 6%;
+        bottom: 82px;
+        font-size: 44px;
+        animation: hero-walk-left 7s ease-in-out infinite alternate;
+    }
+    .hero-character.hero-rabbit {
+        right: 22%;
+        bottom: 88px;
+        font-size: 41px;
+        animation: hero-hop 1.35s ease-in-out infinite;
+    }
+    .hero-character.hero-owl {
+        right: 12%;
+        top: 118px;
+        font-size: 37px;
+        animation: hero-fly 4.8s ease-in-out infinite alternate;
     }
     .parade-hero::after {
         content: "";
@@ -199,6 +265,8 @@ st.markdown(
     }
     .parade-eyebrow {
         display: inline-block;
+        position: relative;
+        z-index: 3;
         padding: 6px 13px;
         border: 1px solid #ffffff80;
         border-radius: 999px;
@@ -209,14 +277,17 @@ st.markdown(
         animation: badge-pop 3s ease-in-out infinite;
     }
     .parade-title {
+        position: relative;
+        z-index: 3;
         margin: 10px 0 4px;
         font-family: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
         font-size: clamp(32px, 5vw, 54px);
         line-height: 1.12;
         letter-spacing: .01em;
         text-shadow: 0 4px 0 #613c9b65, 0 8px 20px #301b6a45;
+        max-width: 70%;
     }
-    .parade-subtitle { margin: 0; font-size: 18px; color: #fff9ff; text-shadow: 0 2px 5px #44216c66; }
+    .parade-subtitle { position: relative; z-index: 3; margin: 0; max-width: 64%; font-size: 18px; color: #fff9ff; text-shadow: 0 2px 5px #44216c66; }
     .parade-confetti {
         position: absolute;
         top: 17px;
@@ -280,10 +351,15 @@ st.markdown(
     }
     div[data-testid="stPlotlyChart"] {
         overflow: hidden;
-        border: 3px solid #fff;
+        border: 4px solid #fff;
         border-radius: 20px;
-        background: linear-gradient(145deg, #fffafc, #f1faff);
-        box-shadow: 0 7px 20px #65488616;
+        background: linear-gradient(145deg, #fff 0%, #fff17a 22%, #ffafe1 48%, #93efff 72%, #d6b6ff 100%);
+        box-shadow: 0 0 8px #fff, 0 0 22px #ff42cd66, 0 8px 26px #65488645;
+    }
+    [data-testid="stPlotlyChart"] .modebar { display: none !important; }
+    [data-testid="stPlotlyChart"] [class*="modebar"],
+    [data-testid="stPlotlyChart"] [class*="modebar"] * {
+        display: none !important;
     }
     .parade-lights {
         position: absolute;
@@ -305,6 +381,10 @@ st.markdown(
     @keyframes mascot-bounce { from { transform: translateY(4px) rotate(-5deg); } to { transform: translateY(-8px) rotate(5deg); } }
     @keyframes parade-march { from { transform: translateX(0); } to { transform: translateX(-100%); } }
     @keyframes light-chase { to { background-position: 41px 0; } }
+    @keyframes castle-bob { from { transform: translateY(2px) rotate(-1deg); } to { transform: translateY(-7px) rotate(1deg); } }
+    @keyframes hero-walk-left { 0% { transform: translateX(0) rotate(-3deg); } 100% { transform: translateX(72px) rotate(3deg); } }
+    @keyframes hero-hop { 0%, 100% { transform: translateY(0) rotate(-5deg); } 45% { transform: translateY(-18px) rotate(5deg); } }
+    @keyframes hero-fly { 0% { transform: translate(-18px, 8px) rotate(-8deg); } 100% { transform: translate(28px, -12px) rotate(8deg); } }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: .01ms !important;
@@ -345,6 +425,19 @@ def polygon_perimeter(points):
     )
 
 
+PERIMETER_SHAPES = {"정사각형", "직사각형", "삼각형"}
+
+
+def triangle_side_lengths(params):
+    base = params["밑변"]
+    height = params["높이"]
+    apex = params["꼭짓점 위치"]
+    return (
+        math.sqrt(apex ** 2 + height ** 2),
+        math.sqrt((base - apex) ** 2 + height ** 2),
+    )
+
+
 def shape_points(shape, params):
     if shape == "직사각형":
         return [
@@ -357,7 +450,7 @@ def shape_points(shape, params):
         side = params["한 변"]
         return [(0, 0), (side, 0), (side, side), (0, side)]
     if shape == "평행사변형":
-        base, height, slant = params["밑변"], params["높이"], params["밀린 길이"]
+        base, height, slant = params["밑변"], params["높이"], 2
         return [(0, 0), (base, 0), (base + slant, height), (slant, height)]
     if shape == "삼각형":
         return [
@@ -513,24 +606,25 @@ def shape_formula(shape, params):
     if shape == "평행사변형":
         return (
             f"넓이 = 밑변 × 높이 = {params['밑변']} × {params['높이']}",
-            "둘레 = 밑변 2개 + 기울어진 변 2개",
-            f"기울어진 변의 길이는 √({params['밀린 길이']}² + {params['높이']}²)예요. 한쪽 삼각형을 잘라 반대편에 붙이면 직사각형이 돼요.",
+            "둘레는 이 도형에서 계산하지 않아요.",
+            "한쪽 삼각형을 잘라 반대편에 붙이면 직사각형이 돼요.",
         )
     if shape == "삼각형":
+        left_side, right_side = triangle_side_lengths(params)
         return (
             f"넓이 = 밑변 × 높이 ÷ 2 = {params['밑변']} × {params['높이']} ÷ 2",
-            "둘레 = 세 변의 길이를 모두 더해요",
-            f"삼각형을 똑같이 하나 더 붙이면 밑변 {params['밑변']}칸, 높이 {params['높이']}칸인 직사각형이 돼요. 그래서 직사각형 넓이의 절반이에요.",
+            f"둘레 = 밑변 + 두 옆변 = {params['밑변']} + {left_side:.2f} + {right_side:.2f}",
+            f"두 옆변의 길이는 높이와 꼭짓점 위치로 계산해요: 왼쪽 옆변 √({params['꼭짓점 위치']}² + {params['높이']}²) = {left_side:.2f}, 오른쪽 옆변 √({params['밑변']} - {params['꼭짓점 위치']})² + {params['높이']}² = {right_side:.2f}.",
         )
     if shape == "마름모":
         return (
             f"넓이 = 가로 대각선 × 세로 대각선 ÷ 2 = {params['가로 대각선']} × {params['세로 대각선']} ÷ 2",
-            "둘레 = 네 변의 길이를 모두 더해요",
+            "둘레는 이 도형에서 계산하지 않아요.",
             "두 대각선이 마름모를 네 조각으로 나눠요. 대각선을 곱한 뒤 2로 나누면 넓이가 돼요.",
         )
     return (
         f"넓이 = (윗변 + 아랫변) × 높이 ÷ 2 = ({params['윗변']} + {params['아랫변']}) × {params['높이']} ÷ 2",
-        "둘레 = 네 변의 길이를 모두 더해요",
+        "둘레는 이 도형에서 계산하지 않아요.",
         "사다리꼴 두 개를 뒤집어 붙이면 평행사변형이 돼요. 평행한 두 변을 더하고 높이를 곱한 뒤 2로 나눠요.",
     )
 
@@ -561,7 +655,6 @@ def parameter_inputs(prefix, shape, initial=None):
         return {
             "밑변": base,
             "높이": height,
-            "밀린 길이": number("밀린 길이", 2, 1, 10),
         }
     if shape == "삼각형":
         base = number("밑변", 8, 2, 20)
@@ -622,7 +715,7 @@ def make_preview_figure(shape, params, split_lines=False):
             ]
         elif shape == "평행사변형":
             lines = [
-                ((params["밀린 길이"], 0), (params["밀린 길이"], params["높이"])),
+                ((2, 0), (2, params["높이"])),
                 ((params["밑변"], 0), (params["밑변"], params["높이"])),
             ]
         elif shape == "사다리꼴":
@@ -679,6 +772,7 @@ def make_preview_figure(shape, params, split_lines=False):
 
 def make_land_figure(facilities):
     fig = go.Figure()
+    label_positions = []
     for x in range(LAND_SIZE + 1):
         fig.add_shape(
             type="line",
@@ -732,30 +826,30 @@ def make_land_figure(facilities):
         )
         center_x = sum(x for x, _ in points) / len(points)
         center_y = sum(y for _, y in points) / len(points)
-        fig.add_trace(
-            go.Scatter(
-                x=[center_x],
-                y=[center_y + 0.14],
-                mode="text",
-                text=[
-                    SHAPE_EMOJIS[facility["shape"]]
-                    + CATEGORY_EMOJIS[facility["category"]]
-                ],
-                textfont={"size": 23},
-                showlegend=False,
-                hoverinfo="skip",
-            )
-        )
-        fig.add_trace(
-            go.Scatter(
-                x=[center_x],
-                y=[center_y - 0.43],
-                mode="text",
-                text=[facility["name"]],
-                textfont={"size": 11, "color": "#38274f", "family": "Jua, sans-serif"},
-                showlegend=False,
-                hoverinfo="skip",
-            )
+        label_x = center_x
+        label_y = center_y - 0.18
+        for previous_x, previous_y in label_positions:
+            if math.dist((label_x, label_y), (previous_x, previous_y)) < 2.4:
+                label_y = max(0.8, previous_y - 1.35)
+        label_positions.append((label_x, label_y))
+        fig.add_annotation(
+            x=label_x,
+            y=label_y,
+            text=(
+                SHAPE_EMOJIS[facility["shape"]]
+                + " "
+                + CATEGORY_EMOJIS[facility["category"]]
+                + "<br><b>"
+                + escape(str(facility["name"]))
+                + "</b>"
+            ),
+            showarrow=False,
+            align="center",
+            bgcolor="rgba(255,255,255,0.94)",
+            bordercolor=category_color,
+            borderwidth=2,
+            borderpad=3,
+            font={"size": 11, "color": "#38274f", "family": "Jua, sans-serif"},
         )
     fig.update_layout(
         height=720,
@@ -894,7 +988,7 @@ with st.sidebar:
     occupied_area = union_area(geometries)
     remaining_area = max(0.0, LAND_AREA - occupied_area)
     utilization = occupied_area / LAND_AREA * 100
-    fence_length = sum(item["perimeter"] for item in st.session_state.facilities)
+    fence_length = sum(item.get("perimeter", 0) for item in st.session_state.facilities)
 
     st.markdown("---")
     st.subheader("📊 실시간 설계 현황")
@@ -958,6 +1052,12 @@ with st.sidebar:
 st.markdown(
     """
     <section class="parade-hero" aria-label="놀이공원 퍼레이드 환영 배너">
+      <div class="hero-characters" aria-hidden="true">
+        <span class="hero-castle">🏰</span>
+        <span class="hero-character hero-fox">🦊</span>
+        <span class="hero-character hero-rabbit">🐰</span>
+        <span class="hero-character hero-owl">🦉</span>
+      </div>
       <span class="parade-eyebrow">WELCOME TO THE MATH PARADE · 오늘의 꼬마 설계사</span>
       <div class="parade-title">🎡 놀이공원 설계사</div>
       <p class="parade-subtitle">반짝이는 퍼레이드와 함께, 넓이로 공간을 설계하고 둘레로 울타리를 만들어요!</p>
@@ -989,7 +1089,7 @@ tabs = st.tabs(
         "① 미션 및 부지 탐색",
         "② 도형 선택 및 계산 검증",
         "③ 공간 배치 & 수정",
-        "④ 효율 분석 & 친구 공유",
+        "④ 효율 분석",
     ]
 )
 
@@ -1014,12 +1114,18 @@ with tabs[0]:
         make_land_figure(st.session_state.facilities),
         width="stretch",
         key="explore_land",
+        config={"displayModeBar": False, "scrollZoom": True, "displaylogo": False},
     )
 
     st.subheader("🧮 도형 계산 연습장")
     quiz_shape = st.selectbox("연습할 도형", SHAPES, key="quiz_shape")
     with st.expander("도형 크기 정하기", expanded=True):
         quiz_params = parameter_inputs("quiz", quiz_shape)
+    if quiz_shape == "삼각형":
+        left_side, right_side = triangle_side_lengths(quiz_params)
+        st.caption(
+            f"삼각형의 옆변은 왼쪽 {left_side:.2f}m, 오른쪽 {right_side:.2f}m예요."
+        )
     quiz_points = shape_points(quiz_shape, quiz_params)
     quiz_area = polygon_area(quiz_points)
     quiz_perimeter = polygon_perimeter(quiz_points)
@@ -1029,37 +1135,59 @@ with tabs[0]:
         student_area = st.number_input(
             "내가 계산한 넓이 (m²)", min_value=0.0, value=0.0, step=1.0, key="quiz_answer_area"
         )
-        student_perimeter = st.number_input(
-            "내가 계산한 둘레 (m)", min_value=0.0, value=0.0, step=1.0, key="quiz_answer_perimeter"
-        )
+        student_perimeter = 0.0
+        if quiz_shape in PERIMETER_SHAPES:
+            student_perimeter = st.number_input(
+                "내가 계산한 둘레 (m)", min_value=0.0, value=0.0, step=1.0, key="quiz_answer_perimeter"
+            )
         if st.button("연습 답 확인하기", key="quiz_check"):
             area_ok = math.isclose(student_area, quiz_area, abs_tol=0.02)
-            perimeter_ok = math.isclose(student_perimeter, quiz_perimeter, abs_tol=0.02)
+            perimeter_ok = quiz_shape not in PERIMETER_SHAPES or math.isclose(
+                student_perimeter, quiz_perimeter, abs_tol=0.02
+            )
             if area_ok and perimeter_ok:
-                st.success("두 값 모두 맞았어요! 넓이와 둘레의 역할을 잘 구분했네요. 🎉")
+                st.success("계산이 맞아요! 넓이를 정확히 구했네요. 🎉")
             else:
                 st.warning(
                     f"다시 한 번 생각해 봐요. 넓이는 {'맞았어요' if area_ok else '아직 달라요'}, "
-                    f"둘레는 {'맞았어요' if perimeter_ok else '아직 달라요'}."
+                    + (
+                        f"둘레는 {'맞았어요' if perimeter_ok else '아직 달라요'}."
+                        if quiz_shape in PERIMETER_SHAPES
+                        else "이 도형은 넓이만 계산해요."
+                    )
                 )
-                st.caption(f"정답 확인: 넓이 {quiz_area:g}m² · 둘레 {quiz_perimeter:.2f}m")
+                st.caption(
+                    f"정답 확인: 넓이 {quiz_area:g}m²"
+                    + (
+                        f" · 둘레 {quiz_perimeter:.2f}m"
+                        if quiz_shape in PERIMETER_SHAPES
+                        else ""
+                    )
+                )
     with quiz_right:
         st.plotly_chart(
             make_preview_figure(quiz_shape, quiz_params),
             width="stretch",
             key="practice_preview",
+            config={"displayModeBar": False, "scrollZoom": True, "displaylogo": False},
         )
     if st.button("공식 및 분할 힌트 보기", key="quiz_hint"):
-        st.info(formula_area + "\n\n" + formula_perimeter + "\n\n" + formula_hint)
+        st.info(
+            formula_area
+            + (
+                "\n\n" + formula_perimeter
+                if quiz_shape in PERIMETER_SHAPES
+                else ""
+            )
+            + "\n\n"
+            + formula_hint
+        )
 
     st.subheader("🔍 같은 넓이, 다른 둘레 비교 실험실")
-    st.write("넓이가 모두 **24m²**인 도형들을 비교해요. 모양이 달라지면 울타리 길이도 달라질까요?")
+    st.write("둘레를 계산하는 도형 중 넓이가 모두 **24m²**인 도형들을 비교해요.")
     comparison = [
         ("직사각형", {"가로": 6, "세로": 4}),
-        ("평행사변형", {"밑변": 6, "높이": 4, "밀린 길이": 3}),
         ("삼각형", {"밑변": 8, "높이": 6, "꼭짓점 위치": 4}),
-        ("마름모", {"가로 대각선": 8, "세로 대각선": 6}),
-        ("사다리꼴", {"아랫변": 8, "윗변": 4, "높이": 4, "윗변 시작 위치": 1}),
     ]
     comparison_rows = [
         {
@@ -1092,6 +1220,11 @@ with tabs[1]:
         category = st.selectbox("시설 종류", CATEGORIES, key="facility_category")
         shape = st.selectbox("다각형 종류", SHAPES, key="draft_shape")
         params = parameter_inputs("edit", shape)
+        if shape == "삼각형":
+            left_side, right_side = triangle_side_lengths(params)
+            st.caption(
+                f"삼각형의 옆변은 왼쪽 {left_side:.2f}m, 오른쪽 {right_side:.2f}m예요."
+            )
         answer_area = st.number_input(
             "내가 계산한 넓이 (m²)",
             min_value=0.0,
@@ -1099,13 +1232,15 @@ with tabs[1]:
             step=1.0,
             key="draft_answer_area",
         )
-        answer_perimeter = st.number_input(
-            "내가 계산한 둘레 (m)",
-            min_value=0.0,
-            value=0.0,
-            step=1.0,
-            key="draft_answer_perimeter",
-        )
+        answer_perimeter = 0.0
+        if shape in PERIMETER_SHAPES:
+            answer_perimeter = st.number_input(
+                "내가 계산한 둘레 (m)",
+                min_value=0.0,
+                value=0.0,
+                step=1.0,
+                key="draft_answer_perimeter",
+            )
         draft_points = shape_points(shape, params)
         correct_area = polygon_area(draft_points)
         correct_perimeter = polygon_perimeter(draft_points)
@@ -1118,7 +1253,9 @@ with tabs[1]:
         )
         if st.button("계산 확인하기", type="primary", key="verify_draft"):
             area_correct = math.isclose(answer_area, correct_area, abs_tol=0.02)
-            perimeter_correct = math.isclose(answer_perimeter, correct_perimeter, abs_tol=0.02)
+            perimeter_correct = shape not in PERIMETER_SHAPES or math.isclose(
+                answer_perimeter, correct_perimeter, abs_tol=0.02
+            )
             st.session_state.verification = (
                 signature,
                 area_correct and perimeter_correct,
@@ -1135,13 +1272,28 @@ with tabs[1]:
                 st.warning(
                     f"한 번 더 확인해 봐요. 넓이는 "
                     f"{'맞아요' if st.session_state.get('verified_area_correct') else '다시 계산해요'}, "
-                    f"둘레는 "
-                    f"{'맞아요' if st.session_state.get('verified_perimeter_correct') else '다시 계산해요'}."
+                    + (
+                        f"둘레는 {'맞아요' if st.session_state.get('verified_perimeter_correct') else '다시 계산해요'}."
+                        if shape in PERIMETER_SHAPES
+                        else "이 도형은 넓이만 계산해요."
+                    )
                 )
-                st.caption(f"정답: 넓이 {correct_area:g}m² · 둘레 {correct_perimeter:.2f}m")
+                st.caption(
+                    f"정답: 넓이 {correct_area:g}m²"
+                    + (
+                        f" · 둘레 {correct_perimeter:.2f}m"
+                        if shape in PERIMETER_SHAPES
+                        else ""
+                    )
+                )
 
         if st.checkbox("공식 및 분할 힌트 보기", key="draft_show_hint"):
-            st.info(formula_area + "\n\n" + formula_perimeter + "\n\n" + formula_hint)
+            st.info(
+                formula_area
+                + ("\n\n" + formula_perimeter if shape in PERIMETER_SHAPES else "")
+                + "\n\n"
+                + formula_hint
+            )
 
         save_label = "수정 내용 저장" if st.session_state.edit_id else "시설을 부지에 추가"
         if st.button(save_label, disabled=not verified, key="save_facility"):
@@ -1163,7 +1315,7 @@ with tabs[1]:
                     "shape": shape,
                     "params": dict(params),
                     "area": correct_area,
-                    "perimeter": correct_perimeter,
+                    "perimeter": correct_perimeter if shape in PERIMETER_SHAPES else 0,
                     "x": existing["x"] if existing else 0,
                     "y": existing["y"] if existing else 0,
                     "rotation": existing.get("rotation", 0) if existing else 0,
@@ -1187,10 +1339,12 @@ with tabs[1]:
             make_preview_figure(shape, params, split_lines),
             width="stretch",
             key="draft_preview",
+            config={"displayModeBar": False, "scrollZoom": True, "displaylogo": False},
         )
         st.metric("계산된 넓이", f"{correct_area:g} m²")
-        st.metric("계산된 울타리 둘레", f"{correct_perimeter:.2f} m")
-        st.caption("둘레는 변의 길이를 모두 더해 계산해요. 기울어진 변은 직각삼각형의 빗변 길이로 계산해요.")
+        if shape in PERIMETER_SHAPES:
+            st.metric("계산된 울타리 둘레", f"{correct_perimeter:.2f} m")
+        st.caption("둘레는 변의 길이를 모두 더해 계산해요. 삼각형의 옆변은 높이와 꼭짓점 위치로 구해요.")
 
 
 with tabs[2]:
@@ -1202,7 +1356,12 @@ with tabs[2]:
         for facility in st.session_state.facilities:
             with st.expander(
                 f"{facility['name']} · {CATEGORY_LABELS[facility['category']]} · "
-                f"{facility['shape']} · {facility['area']:g}m² · 울타리 {facility['perimeter']:.1f}m",
+                f"{facility['shape']} · {facility['area']:g}m²"
+                + (
+                    f" · 울타리 {facility.get('perimeter', 0):.1f}m"
+                    if facility["shape"] in PERIMETER_SHAPES
+                    else ""
+                ),
                 expanded=False,
             ):
                 position_left, position_mid, position_right = st.columns([2, 2, 2])
@@ -1255,7 +1414,7 @@ with tabs[2]:
             make_land_figure(st.session_state.facilities),
             width="stretch",
             key="placement_land",
-            config={"scrollZoom": True, "displaylogo": False},
+            config={"displayModeBar": False, "scrollZoom": True, "displaylogo": False},
         )
         st.caption(
             f"겹치는 부분은 사용 중인 넓이에서 한 번만 계산해요. "
@@ -1264,29 +1423,32 @@ with tabs[2]:
 
 
 with tabs[3]:
-    st.header("설계 결과를 분석하고 친구와 나눠요")
+    st.header("설계 결과를 분석해요")
     facilities = st.session_state.facilities
     if not facilities:
         st.info("시설을 하나 이상 배치하면 설계 명세서와 효율 분석이 여기에 나타나요.")
     else:
-        report_rows = [
-            {
+        include_perimeters = any(item["shape"] in PERIMETER_SHAPES for item in facilities)
+        report_rows = []
+        for item in facilities:
+            row = {
                 "시설 이름": item["name"],
                 "시설 종류": CATEGORY_LABELS[item["category"]],
                 "다각형": item["shape"],
                 "넓이 (m²)": item["area"],
-                "울타리 둘레 (m)": item["perimeter"],
                 "위치 (x, y)": f"({item['x']}, {item['y']})",
                 "회전": f"{item.get('rotation', 0)}°",
             }
-            for item in facilities
-        ]
+            if include_perimeters and item["shape"] in PERIMETER_SHAPES:
+                row["울타리 둘레 (m)"] = item.get("perimeter", 0)
+            report_rows.append(row)
         report_df = pd.DataFrame(report_rows)
         st.subheader(f"📋 {st.session_state.park_name} 설계 명세서")
+        report_format = {"넓이 (m²)": "{:.1f}"}
+        if include_perimeters:
+            report_format["울타리 둘레 (m)"] = "{:.1f}"
         st.dataframe(
-            report_df.style.format(
-                {"넓이 (m²)": "{:.1f}", "울타리 둘레 (m)": "{:.1f}"}
-            ),
+            report_df.style.format(report_format),
             width="stretch",
             hide_index=True,
         )
@@ -1367,31 +1529,3 @@ with tabs[3]:
             completed_checks.append("남은 부지 조건")
         if not collisions and not out_of_bounds:
             completed_checks.append("겹침·경계")
-
-        share_lines = [
-            f"{st.session_state.park_name} 설계 카드",
-            f"설계사: {st.session_state.designer_name}",
-            f"미션: {st.session_state.mission}",
-            f"부지: {LAND_SIZE}m × {LAND_SIZE}m = {LAND_AREA}m²",
-            f"사용 중인 넓이: {occupied_area:.1f}m² · 남은 넓이: {remaining_area:.1f}m² · 활용률: {utilization:.1f}%",
-            f"총 안전 울타리: {fence_length:.1f}m",
-            "달성 조건: " + (", ".join(completed_checks) if completed_checks else "아직 달성한 조건이 없어요"),
-            "",
-            "시설 목록:",
-        ]
-        for item in facilities:
-            share_lines.append(
-                f"- {item['name']} ({CATEGORY_LABELS[item['category']]} / {item['shape']}): "
-                f"넓이 {item['area']:g}m², 울타리 {item['perimeter']:.1f}m"
-            )
-        share_lines.extend(["", "나의 설계 의도:", strategy or "(아직 작성하지 않았어요)"])
-        share_text = "\n".join(share_lines)
-        st.subheader("📨 친구와 공유하기")
-        st.download_button(
-            "설계 카드 텍스트 다운로드",
-            data=share_text,
-            file_name="놀이공원_설계카드.txt",
-            mime="text/plain",
-        )
-        st.caption("아래 카드의 복사 버튼을 눌러 내용을 복사한 뒤 친구에게 보내도 좋아요.")
-        st.code(share_text, language="text")
